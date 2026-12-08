@@ -1,148 +1,110 @@
-// alert(21);
-// select nav trigger btn
+// ---------- éléments ----------
 const navTrigger = document.querySelector("#navTrigger");
-
-// select navigation 
 const nav = document.querySelector("#nav");
+const navCloseBtn = document.querySelector("#navCloseBtn");
+const header = document.querySelector("#header");
 
-// select the nav close btn
-const navCloseBtn = document.querySelector('#navCloseBtn');
+// ---------- menu mobile ----------
+navTrigger.addEventListener("click", () => nav.classList.toggle("is-open"));
+navCloseBtn.addEventListener("click", () => nav.classList.remove("is-open"));
 
-// select header
-const header = document.querySelector('#header');
-
-// add a click event listener to the nav trigger btn
-navTrigger.addEventListener('click', ()=> {
-    // toggle the "is-open" class on the navigation element to open/close the menu
-    nav.classList.toggle("is-open");
+// ferme le menu après un clic sur un lien
+document.querySelectorAll(".nav__link").forEach((link) => {
+  link.addEventListener("click", () => nav.classList.remove("is-open"));
 });
 
-// add a click event listener to the nav close btn
-navCloseBtn.addEventListener('click', ()=> {
-    // remove the "is-open" class from the navigation element
-    nav.classList.remove("is-open");
-});
+// ---------- header au scroll ----------
+const toggleHeader = () => {
+  header.classList.toggle("is-active", window.scrollY > 50);
+};
+window.addEventListener("scroll", toggleHeader);
+toggleHeader();
 
-// add a scroll event listener to the window
-window.addEventListener('scroll', ()=> {
-    // get the current vertical scroll position
-    const scrollY = window.scrollY;
-
-    // add or remove the active class from the header based on the scroll position
-    scrollY > 50 
-    ? header.classList.add("is-active")
-    : header.classList.remove("is-active")
-});
-
-// swiper
-const swiper = new Swiper(".swiper", {
+// ---------- swiper ----------
+if (typeof Swiper !== "undefined") {
+  new Swiper(".swiper", {
     loop: true,
     slidesPerView: 3,
     spaceBetween: 30,
     pagination: {
-        el: ".swiper-pagination",
-        clickable: true,
+      el: ".swiper-pagination",
+      clickable: true,
     },
     breakpoints: {
-        320: {
-           slidesPerView: 1, 
-        },
-         768: {
-           slidesPerView: 2, 
-           spaceBetween: 20,
-        },
-        1024: {
-            slidesPerView: 3,
-            spaceBetween: 30,
-        },
+      320: { slidesPerView: 1 },
+      768: { slidesPerView: 2, spaceBetween: 20 },
+      1024: { slidesPerView: 3, spaceBetween: 30 },
     },
+  });
+}
+
+// ---------- faq ----------
+document.querySelectorAll(".faq__item").forEach((item) => {
+  const question = item.querySelector(".faq__item-question");
+  question.addEventListener("click", () => {
+    const isOpen = item.classList.toggle("is-open");
+    question.setAttribute("aria-expanded", isOpen);
+  });
 });
 
-// faq
-const faqItems = document.querySelectorAll(".faq__item");
+// ---------- formulaire de contact ----------
+const form = document.querySelector("#contactForm");
+if (form) {
+  form.addEventListener("submit", (e) => {
+    e.preventDefault(); // pas de backend pour l'instant
+    const btn = form.querySelector("button[type='submit']");
+    btn.textContent = "Message sent ✓";
+    btn.disabled = true;
+    form.reset();
+  });
+}
 
-faqItems.forEach((item) => {
-    item.addEventListener("click", () => {
-        const isOpen = item.classList.toggle("is-open");
-        const iconClass = isOpen ? "ri-arrow-up-s-line" : "ri-arrow-down-s-line";
-        const iconElement = item.querySelector("i");
-        iconElement.classList = `${iconClass}`;
-    });
-});
+// ---------- scroll reveal ----------
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// scroll reveal
-const sr = ScrollReveal({
+if (typeof ScrollReveal !== "undefined" && !reduceMotion) {
+  const sr = ScrollReveal({
     origin: "bottom",
-    distance: "60px",
-    duration: 3000,
-    delay: 600,
-    reset: true, // resets the animations
-});
+    distance: "40px",
+    duration: 1000,
+    delay: 150,
+    reset: false,
+  });
 
-// custom configurations for specific elements
-const revealFromTop = {
-    origin: "top",
-};
+  const revealFromTop = { origin: "top" };
+  const revealWithInterval = { distance: "60px", interval: 100 };
+  const revealFromLeft = { distance: "80px", origin: "left" };
+  const revealFromRight = { distance: "80px", origin: "right" };
 
-const revealWithInterval = {
-    distance: "100px",
-    interval: 100,
-};
+  // banner
+  sr.reveal(".banner__text", revealFromTop);
+  sr.reveal(".banner__image");
 
-const revealFromLeft = {
-    distance: "100px",
-    origin: "left",
-};
+  // brands
+  sr.reveal(".brands__title");
+  sr.reveal(".brands__img", revealWithInterval);
 
-const revealFromRight = {
-    distance: "100px",
-    origin: "right",
-};
+  // benefits
+  sr.reveal(".benefits__title");
+  sr.reveal(".benefit__text", revealFromLeft);
+  sr.reveal(".benefit__img", revealFromRight);
+  sr.reveal(".benefit--2 .benefit__img", revealFromLeft);
+  sr.reveal(".benefit--2 .benefit__text", revealFromRight);
 
-const revealWithShortDistance = {
-    distance: "60px",
-};
+  // testimonials
+  sr.reveal(".testimonials__container", { distance: "80px" });
 
-const revealWithDelay = {
-    distance: "100px",
-    delay: 400,
-};
+  // services
+  sr.reveal(".services__title, .services__item", revealWithInterval);
 
-// banner
-sr.reveal(".banner__text", revealFromTop);
-sr.reveal(".banner__image");
+  // faq
+  sr.reveal(".faq__img", { distance: "80px", origin: "top" });
+  sr.reveal(".faq__title, .faq__item", revealWithInterval);
 
-// brands
-sr.reveal(".brands__title", revealWithDelay);
-sr.reveal(".brands__img", revealWithInterval);
+  // contact
+  sr.reveal(".contact__form-wrapper");
+  sr.reveal(".contact__img", revealFromTop);
 
-// benefits
-sr.reveal(".benefits__title", revealWithShortDistance);
-sr.reveal(".benefit__text", revealFromLeft);
-sr.reveal(".benefit__img", revealFromRight);
-sr.reveal(".benefit--2 .benefit__img", revealFromLeft);
-sr.reveal(".benefit--2 .benefit__text", revealFromRight);
-
-// testimonials
-sr.reveal(".testimonials, .testimonials__container", {
-    distance: "100px",
-});
-
-// services
-sr.reveal(".services__title, .services__item", revealWithInterval);
-
-// FAQ
-sr.reveal(".faq__img", {
-    distance: "100px",
-    origin: "top",
-    interval: 100,
-});
-
-sr.reveal(".faq__title, .faq__item", revealWithInterval);
-
-// contact
-sr.reveal(".contact__form-wrapper");
-sr.reveal(".contact__img", revealFromTop);
-
-// footer
-sr.reveal(".footer");
+  // footer
+  sr.reveal(".footer");
+}
