@@ -105,6 +105,19 @@ if (typeof ScrollReveal !== "undefined" && !reduceMotion) {
   sr.reveal(".contact__form-wrapper");
   sr.reveal(".contact__img", revealFromTop);
 
+    // stats + cta
+  sr.reveal(".stats__item", revealWithInterval);
+  sr.reveal(".cta__container");
+
   // footer
   sr.reveal(".footer");
 }
+
+// ---------- bouton retour en haut ----------
+const toTop = document.querySelector("#toTop");
+window.addEventListener("scroll", () => {
+  toTop.classList.toggle("is-visible", window.scrollY > 600);
+});
+toTop.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
