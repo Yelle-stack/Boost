@@ -50,12 +50,24 @@ document.querySelectorAll(".faq__item").forEach((item) => {
 // ---------- formulaire de contact ----------
 const form = document.querySelector("#contactForm");
 if (form) {
-  form.addEventListener("submit", (e) => {
-    e.preventDefault(); // pas de backend pour l'instant
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
     const btn = form.querySelector("button[type='submit']");
-    btn.textContent = "Message sent ✓";
     btn.disabled = true;
-    form.reset();
+    btn.textContent = "Sending...";
+    try {
+      const res = await fetch(form.action, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { Accept: "application/json" },
+      });
+      if (!res.ok) throw new Error();
+      btn.textContent = "Message sent ✓";
+      form.reset();
+    } catch {
+      btn.textContent = "Error, try again";
+      btn.disabled = false;
+    }
   });
 }
 
